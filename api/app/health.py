@@ -44,7 +44,10 @@ async def probe_api_gemini() -> str:
 	)
 	payload = {
 		"contents": [{"role": "user", "parts": [{"text": "Reply with OK."}]}],
-		"generationConfig": {"maxOutputTokens": 4, "temperature": 0},
+		# maxOutputTokens includes thinking tokens, so a thinking model (e.g.
+		# gemini-3.5-flash) needs headroom past the answer itself or it returns
+		# empty content with finishReason MAX_TOKENS.
+		"generationConfig": {"maxOutputTokens": 512, "temperature": 0},
 	}
 	try:
 		async with httpx.AsyncClient(timeout=AI_CHECK_TIMEOUT_SECONDS) as client:
